@@ -5,7 +5,8 @@ on the Ubuntu 22.04 LTS kernel, the two Cilium issues that were not Cilium
 defects, and the operator controls that make the class survivable.
 
 - **Impact:** 5.77 — rank 16 of 26; product coverage **C=0**; uncovered 5.77;
-  category **AVAIL (and policy bypass)**; **no backport**.
+  category **AVAIL (and policy bypass)**; corpus says **no backport** — true for
+  the 3.30 branch, not for 3.31.7/3.32.2.
 - **Products:** Cilium (eBPF CNI) and Calico (policy model with several
   dataplanes). The 5.15 defect is **Calico's**, not Cilium's.
 - **Record:** `projectcalico/calico` issue **#10911** (opened 2025-09-02,
