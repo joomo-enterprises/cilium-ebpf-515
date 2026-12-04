@@ -42,9 +42,10 @@ defects, and the operator controls that make the class survivable.
 
 ### Part 1 — The network you can't see
 
-Cilium is the eBPF CNI; Calico is a policy model with several dataplanes. In
-2026 Calico's eBPF dataplane failed to load on Linux 5.15 — the kernel Ubuntu
-22.04 LTS ships — and the documented escape was 6.8 or newer.
+Cilium is the eBPF CNI; Calico is a policy model with several dataplanes.
+Calico's eBPF dataplane failed to load on Linux 5.15 — the kernel Ubuntu 22.04
+LTS ships — and the escape was 6.8 or newer. The 2025 report still shapes 2026
+upgrades.
 
 ### Part 2 — Sixty percent of clusters
 

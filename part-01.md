@@ -10,7 +10,7 @@ status: published
 
 ![The network you can't see](images/part1-hero.jpg)
 
-*Every pod gets its address, routes and firewall from the CNI. In 2026 Calico's eBPF dataplane failed to load on Linux 5.15 — the kernel Ubuntu 22.04 LTS ships — and the documented escape was kernel 6.8 or newer.*
+*Every pod gets its address, routes and firewall from the CNI. Calico's eBPF dataplane failed to load on Linux 5.15 — the kernel Ubuntu 22.04 LTS ships — and the escape was kernel 6.8 or newer. The 2025 report still shapes 2026 upgrades.*
 
 ## Two products, one job
 
@@ -18,7 +18,7 @@ Cilium is the eBPF-based CNI for Kubernetes: pod networking, network policy, ser
 
 Calico is Tigera's networking and policy product. Felix, the per-node agent, computes policy from Kubernetes labels and Calico's CRDs, then programs it into whichever dataplane the cluster selected: iptables, nftables, eBPF, VPP or Windows. BGP peering with the physical fabric has always been Calico's signature.
 
-Cilium is an eBPF dataplane with a policy model on top. Calico is a policy model with several dataplanes underneath. Almost every difference in this series follows from that sentence.
+Cilium is an eBPF dataplane with a policy model on top. Calico is a policy model with several dataplanes underneath. Every difference in this series follows from that sentence.
 
 ## What a CNI actually owns
 
