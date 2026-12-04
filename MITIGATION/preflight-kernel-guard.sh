@@ -10,6 +10,7 @@ set -u
 
 CNI="${CNI:-unknown}"
 CNI_VERSION="${CNI_VERSION:-unknown}"
+CNI_VERSION="${CNI_VERSION#v}"
 ALLOW_515="${ALLOW_515:-0}"
 
 fail=0
