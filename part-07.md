@@ -48,4 +48,4 @@ A patch fixes a program. The flaw is that the program's correctness depends on t
 
 That is why the remediation in Part 10 is mostly operating discipline: know the kernel, pin the pair, test the deny path, and keep an exit.
 
-**Next: Part 8 — every fix lives on the newest branch: the kernel and CNI matrix nobody owns, and the branch evidence that proves it.**
+**Next: Part 8 — every fix lands on the newest patch: the kernel and CNI matrix nobody owns, and the branch evidence that proves it.**
