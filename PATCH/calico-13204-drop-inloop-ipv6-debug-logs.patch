@@ -1,0 +1,36 @@
+From 4d2c6fd363468a3b8e9259fd2f9d0d87a5ab324b Mon Sep 17 00:00:00 2001
+From: Shaun Crampton <shaun@tigera.io>
+Date: Wed, 8 Jul 2026 14:33:38 +0100
+Subject: [PATCH] felix BPF: drop in-loop IPv6 ext-header debug logs
+
+The IPv6 extension-header parse loop in tc_state_fill_from_iphdr_v6_offset
+is unrolled 8x and feeds the whole of calico_tc_main. The two per-iteration
+CALI_DEBUG calls sit at that state-multiplying chokepoint: each is a
+bpf_trace_printk helper call that spills the loop-carried precise scalars
+across a verifier checkpoint, so states downstream of the loop stop merging
+and the verifier re-walks the large downstream once per surviving state.
+
+Measured on the test_from_hep_debug_v6 object, calico_tc_main drops from
+426,491 to 139,718 processed insns (-67%; total_states 22,564 -> 8,829) with
+no change to no_log builds.
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+---
+ felix/bpf-gpl/parsing6.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/felix/bpf-gpl/parsing6.h b/felix/bpf-gpl/parsing6.h
+index d0c694f68d6..21025fc23cd 100644
+--- a/felix/bpf-gpl/parsing6.h
++++ b/felix/bpf-gpl/parsing6.h
+@@ -130,8 +130,8 @@ static CALI_BPF_INLINE void tc_state_fill_from_iphdr_v6_offset(struct cali_tc_ct
+ 			goto deny;
+ 		}
+ 
+-		CALI_DEBUG("loading extension at offset %d", ipoff + len);
+-		CALI_DEBUG("ext nexthdr %d hdrlen %d", opt.nexthdr, opt.hdrlen);
++		// We used to log out the offsets and lengths here, but that causes a
++		// combinatorial explosion in the verifier.
+ 
+ 		switch(hdr) {
+ 		case NEXTHDR_FRAGMENT:

@@ -1,0 +1,4 @@
+c0dcec0ab4969974d3df7ff5a49b4b68cd0e5f5fa6c809c24c9cd2e5c0b5cd14  calico-13155-parsing6-verifier-complexity.patch
+e2a77bfde47d6245554c4241e6e156ee3ce06256790f30f15638d4ace02c8799  calico-13204-drop-inloop-ipv6-debug-logs.patch
+f6b551003cc111dd7e12b8fda8e991aa987a1653a622a30ed56bd8648e07129a  BUILD.md
+6d70bb12d347583062d333d063690797c37c91bc3830e749bf32764d6d3a5d41  build-patched.sh
