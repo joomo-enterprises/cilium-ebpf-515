@@ -1,22 +1,22 @@
 ---
-title: "Every Fix Lives on the Newest Branch: the kernel and CNI matrix nobody owns"
+title: "Every Fix Lands on the Newest Patch: the kernel and CNI matrix nobody owns"
 slug: cilium-part-08-every-fix-lives-on-the-newest-branch
 topic: cloud-virtualization
 part: 8
 status: published
 ---
 
-# Part 8 — Every Fix Lives on the Newest Branch: the kernel and CNI matrix nobody owns
+# Part 8 — Every Fix Lands on the Newest Patch: the kernel and CNI matrix nobody owns
 
-![Every fix lives on the newest branch](images/part8-versions.jpg)
+![Every fix lands on the newest patch](images/part8-versions.jpg)
 
 *Four version numbers decide whether your cluster has a network: the CNI release, the kernel, the distribution's kernel, and the managed node image. They are maintained by four different groups, and nothing reconciles them.*
 
 ## The supported floors, as published
 
-**Cilium 1.20.5** requires Linux **5.10 or later**, or an equivalent such as **4.18 on RHEL 8.10**, with clang/LLVM 18.1 if the agent runs natively. Its advanced-feature table climbs from 5.19 (IPv6 BIG TCP) through 6.0 (multicast on AArch64) and 6.3 (IPv4 BIG TCP) to **6.8** for netkit device mode. A kernel below 5.10 is unsupported; a kernel at 5.15 is squarely inside the floor.
+**Cilium 1.20.5** requires Linux **5.10+**, or **4.18 on RHEL 8.10**, with clang/LLVM 18.1 for a native agent. Its feature table climbs from 5.19 (IPv6 BIG TCP) through 6.3 (IPv4 BIG TCP) to **6.8** for netkit. A kernel below 5.10 is unsupported; a kernel at 5.15 is squarely inside the floor.
 
-**Calico 3.33** requires **5.10 or later with BTF/CO-RE** for its eBPF dataplane. Release note #12128 is explicit: "Remove legacy BPF object files, runtime fallback paths, and conditional compilation. Report a clear health message when the kernel is too old." That is a deliberate narrowing — fewer kernels supported, cleaner code, less to test. It also means 5.15 is the oldest kernel the dataplane claims to support, which makes a 5.15 failure a supported-configuration failure rather than an old-kernel edge case.
+**Calico 3.33** requires **5.10 or later with BTF/CO-RE** for its eBPF dataplane. Release note #12128 is explicit: "Remove legacy BPF object files, runtime fallback paths, and conditional compilation. Report a clear health message when the kernel is too old." That is a deliberate narrowing: cleaner code, less to test. It also makes a 5.15 failure a supported-configuration failure, not an old-kernel edge case.
 
 **Ubuntu 22.04 LTS** ships 5.15 as its GA kernel and offers 6.8 through the hardware-enablement stack. **RHEL 8.10** is treated as 4.18-equivalent by Cilium. **AKS** node images in the 1.25–1.34 window were Ubuntu 22.04-based, so managed customers inherited 5.15 without choosing it.
 
@@ -24,7 +24,7 @@ And upstream: kernel.org marks 5.15.227, released 1 December 2026, **end-of-life
 
 ## The branch evidence
 
-The two fixes described in Part 6 are one-line changes to `felix/bpf-gpl/parsing6.h`. Their branch footprint is measurable, and it is the cleanest illustration of how a fix fails to reach the kernels that need it.
+The two fixes described in Part 6 are single-file changes to `felix/bpf-gpl/parsing6.h` (three insertions, three deletions). Their branch footprint is measurable.
 
 | Ref | `parsing6.h` SHA-256 (first 16) | Lines | `CALI_DEBUG` calls | Has the fixes |
 |---|---|---|---|---|
@@ -34,13 +34,15 @@ The two fixes described in Part 6 are one-line changes to `felix/bpf-gpl/parsing
 | v3.33.0 | `ad7480f9380c78c2` | 181 | 10 | yes |
 | master | `ced4f9a864662a01` | 191 | 10 | yes, plus later work |
 
-Applying both patches to **v3.31.0** or **v3.32.0** produces a file byte-identical to **v3.33.0**'s — SHA `ad7480f9…`, the same 181 lines. On **v3.33.0** both patches are rejected because the change is already there. On **v3.30.0** both apply with zero fuzz, but the result differs from 3.33 by one unrelated `#include "counters.h"` line.
+The `.0` tags predate the July 2026 merges, so they still carry the 12-debug-call file. The backports landed in v3.31.7 (21 Aug 2026) and v3.32.2 (30 Aug 2026); v3.33.0 (1 Oct 2026) shipped them from master. The 3.30 branch ended at v3.30.7 (19 Mar 2026) and never received them.
 
-That is the version-sprawl argument in one table. The fix exists on one branch; the older branches people run on 5.15 can take it mechanically, and nothing in the release process does that for them.
+Applying both patches to **v3.31.0** or **v3.32.0** reproduces **v3.33.0**'s file byte-for-byte (`ad7480f9…`, 181 lines). On **v3.33.0** they are rejected as already applied; on **v3.30.0** they apply but leave one unrelated `#include "counters.h"` difference.
+
+The sprawl claim needs narrowing: the fix reached the 3.31 and 3.32 branches, but only in their last patch releases, and never reached 3.30. An operator on 3.31.0 or 3.32.0 stays vulnerable until they take 3.31.7 or 3.32.2. The 3.33.0 notes do not mention the backports.
 
 The 3.30 issue's own fix was a third change: PR **#9417** moved `CALI_DEBUG` format strings into `.rodata`. It is an ancestor of v3.32.0, but not of v3.31.0 or the 3.30 line.
 
-## What the patch releases carry instead
+## What the release notes say
 
 **3.33.0** (1 October 2026) lists both verifier fixes among its bug fixes, alongside a much larger batch of roughly thirty other corrections.
 

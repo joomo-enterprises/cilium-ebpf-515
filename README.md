@@ -11,8 +11,9 @@ defects, and the operator controls that make the class survivable.
 - **Record:** `projectcalico/calico` issue **#10911** (opened 2025-09-02,
   closed 2025-10-08); `cilium/cilium` **#17540**; `kubernetes` **#87884**.
   No CVE.
-- **Fix:** Calico **v3.33.0** carries the two later verifier fixes (#13155,
-  #13204). The #10911 fix (#9417) first shipped in **v3.32.0**.
+- **Fix:** the two verifier fixes (#13155, #13204) ship in Calico **v3.31.7,
+  v3.32.2 and v3.33.0**; the 3.30 line never received them. #10911's own fix
+  (#9417) first shipped in **v3.32.0**.
 - **Patch status:** `PATCH/` contains **upstream Calico commits**, not an
   OwlMan patch and not a Cilium patch. `MITIGATION/` is the operator bundle.
 
@@ -36,7 +37,7 @@ defects, and the operator controls that make the class survivable.
 | 5 | The verifier is the gatekeeper | `cilium-part-05-the-verifier-is-the-gatekeeper` |
 | 6 | The failures that look like something else | `cilium-part-06-the-failures-that-look-like-something-else` |
 | 7 | The first and most fundamental flaw | `cilium-part-07-the-first-and-most-fundamental-flaw` |
-| 8 | Every fix lives on the newest branch | `cilium-part-08-every-fix-lives-on-the-newest-branch` |
+| 8 | Every fix lands on the newest patch | `cilium-part-08-every-fix-lives-on-the-newest-branch` |
 | 9 | Three ways a cluster loses its network | `cilium-part-09-three-ways-a-cluster-loses-its-network` |
 | 10 | Pin, test, clean | `cilium-part-10-pin-test-clean` |
 
@@ -75,8 +76,8 @@ million instructions to 810,522, then 426,491 to 139,718.
 ### Part 6 — The failures that look like something else
 
 #17540 was Calico removing Cilium's XDP program; #87884 was a stale binary and
-conflist. The real code changes are #13155 and #13204, shipped only in Calico
-3.33.0.
+conflist. The real code changes are #13155 and #13204, backported in Calico 3.31.7 and
+3.32.2 and first released in 3.33.0.
 
 ### Part 7 — The first and most fundamental flaw
 
@@ -85,12 +86,13 @@ kernel code validated by a version-specific verifier, so a compatibility
 regression has no safe failure mode. #10911 documents the 5.15 report; its fix
 first shipped in 3.32.0.
 
-### Part 8 — Every fix lives on the newest branch
+### Part 8 — Every fix lands on the newest patch
 
 Four clocks decide whether a cluster has a network: CNI release, kernel,
 distribution kernel, managed node image. The two `parsing6.h` fixes are absent
-from 3.30/3.31/3.32 and present in 3.33.0; applying both to 3.31 or 3.32
-reproduces 3.33.0's file byte-for-byte.
+from the 3.31.0/3.32.0 tags, backported in 3.31.7 and 3.32.2, and present in
+3.33.0; applying both to 3.31.0 or 3.32.0 reproduces 3.33.0's file
+byte-for-byte.
 
 ### Part 9 — Three ways a cluster loses its network
 
@@ -114,7 +116,8 @@ XDP diagnostics, the uninstall checklist and the rollback procedure.
 Verification: each patch applies to its exact parent and reproduces the fix
 commit's `parsing6.h` byte-for-byte. Both applied to **v3.31.0** or **v3.32.0**
 produce SHA-256 `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df`,
-identical to v3.33.0's file. Both are rejected on v3.33.0 (already applied);
+identical to v3.33.0's file. **v3.31.7** and **v3.32.2** already carry that
+file; **v3.30.7** does not. Both are rejected on v3.33.0 (already applied);
 both apply to v3.30.0 and leave one unrelated `#include "counters.h"`
 difference. `PATCH/BUILD.md` carries the full record and `build-patched.sh`
 reproduces it.

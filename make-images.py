@@ -313,7 +313,7 @@ save(img, "part7-verifier.jpg")
 
 # ---------------------------------------------------------------- p8
 img, d = new()
-header(d, "Every fix lives on the newest branch", "The kernel and CNI matrix nobody owns")
+header(d, "Every fix lands on the newest patch", "The kernel and CNI matrix nobody owns")
 d.line([(90, 250), (1120, 250)], fill=(70, 80, 110), width=3)
 tags = [("v3.30.0", 150, RED, "12 debug calls"), ("v3.31.0", 390, RED, "12"),
         ("v3.32.0", 630, AMBER, "12"), ("v3.33.0", 880, GREEN, "10 — fixed")]

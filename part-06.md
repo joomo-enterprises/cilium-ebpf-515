@@ -14,7 +14,7 @@ status: published
 
 ## #17540: the XDP program that disappeared
 
-The report is precise. Cilium **1.10.4**, Kubernetes **1.22.1**, bare metal, Linux **5.14.8**, a Mellanox ConnectX-5 (`mlx5_core`), with `loadBalancer.acceleration=native`. `bpftool net` initially showed the program attached at the driver hook:
+Cilium **1.10.4**, Kubernetes **1.22.1**, bare metal, Linux **5.14.8**, a Mellanox ConnectX-5 (`mlx5_core`), with `loadBalancer.acceleration=native`. `bpftool net` initially showed the program attached at the driver hook:
 
 ```
 xdp:
@@ -33,7 +33,7 @@ error=failed to remove XDP program from ens6f0np0:
 
 Felix was trying to reconcile its own XDP prefilter state, found no pin under its own path, and removed the XDP program from the interface — which happened to be Cilium's. The reporter confirmed the diagnosis the only way that settles it: "after I uninstall calico, the cilium xdp ebpf always is loaded well." Cilium maintainer Paul Chaignon replied, "Uh, that's annoying. Sounds like a bug in Calico," and the issue was closed as completed the next day.
 
-There is no Cilium fix commit for #17540 because there was no Cilium defect. The lesson is the one the corpus generalises: **XDP attachment is node-global mutable state**, and two CNIs on one node will fight over it. The failure is silent — the feature that needed XDP (DSR, NodePort acceleration) simply stops being accelerated, and traffic may fall back or drop.
+There is no Cilium fix commit because there was no Cilium defect. The lesson is the one the corpus generalises: **XDP attachment is node-global mutable state**, and two CNIs on one node will fight over it. The failure is silent — the feature that needed XDP (DSR, NodePort acceleration) simply stops being accelerated, and traffic may fall back or drop.
 
 ## #87884: the binary that outlived the agent
 
@@ -54,12 +54,12 @@ Note what this is *not*: the corpus describes eBPF programs, interfaces, routes 
 
 ## The verifier failures in the same family
 
-Calico's 3.33 line shipped two real, small fixes in `felix/bpf-gpl/parsing6.h`:
+Calico shipped two real, small fixes in `felix/bpf-gpl/parsing6.h`, in 3.31.7, 3.32.2 and 3.33.0:
 
 - **#13155** moved a per-iteration debug log to after the packet load, taking the heaviest IPv6 host-endpoint program from over 1,000,000 processed instructions (rejected with `-E2BIG`) to **810,522**.
 - **#13204** deleted the two in-loop debug calls entirely, taking `calico_tc_main` from **426,491 to 139,718**.
 
-Neither is in 3.30, 3.31 or 3.32. Both are in 3.33.0. Part 8 shows the branch matrix and Part 10 packages the diffs.
+Neither is in the 3.31.0 or 3.32.0 tags; the fixes land in 3.31.7, 3.32.2 and 3.33.0, and never in 3.30. Part 8 has the matrix; Part 10 packages the diffs.
 
 A third, from 3.33.1: **#14354** fixed a policy program rejected with `unreachable insn` when a workload needed more than one program — the node reported not ready. Same class, different door.
 

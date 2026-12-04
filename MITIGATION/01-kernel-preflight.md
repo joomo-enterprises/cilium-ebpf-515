@@ -10,7 +10,7 @@ documents maintained by two teams. This check makes them one gate.
 | < 5.10 | unsupported | unsupported | unsupported | Calico 3.33 refuses to load; Cilium below floor |
 | 4.18 (RHEL 8.10) | supported equivalent | not the supported form | no | Cilium treats RHEL 8.10 as 5.10-equivalent |
 | 5.10 – 5.14 | supported | supported | supported | Calico 3.33 floor is 5.10 + BTF |
-| **5.15 (Ubuntu 22.04 GA)** | supported floor | **known-good, keep pinned** | **validate before rollout** | #10911 filed here; 3.33 has the later fixes |
+| **5.15 (Ubuntu 22.04 GA)** | supported floor | **3.32.2+ fixed**; 3.32.0/1 not | **validate before rollout** | #10911 filed here; 3.31.7/3.32.2/3.33.0 carry the fixes |
 | 5.16 – 6.7 | supported | supported | supported | feature floors vary |
 | **6.8+** | supported; netkit needs 6.8 | supported | supported | Ubuntu 22.04 HWE kernel |
 | 6.8+ with `bpfLogLevel: Debug` | n/a | pre-#13204: verifier cost high | fixed by #13155/#13204 | the two packaged fixes |
@@ -23,8 +23,8 @@ Two independent requirements:
    netkit on Cilium needs 6.8; BIG TCP needs 5.19 (IPv6) or 6.3 (IPv4).
 
 Do not treat "5.15 is >= 5.10" as a pass. It is the exact kernel where the
-Calico verifier regression was reported, and 3.33 is the first release that
-requires BTF while also carrying the two debug-program fixes.
+Calico verifier regression was reported. 3.33 requires BTF and carries the two
+debug-program fixes; 3.31.7 and 3.32.2 carry them as backports.
 
 ## What `preflight-kernel-guard.sh` checks
 

@@ -14,9 +14,9 @@ status: published
 
 ## The ladder
 
-**1. Inventory the pair, not the product.** Every node has a kernel and a CNI version; the risk lives in the pair. `preflight-kernel-guard.sh` prints both and refuses to pass when the kernel is below the CNI's floor or a 5.15 node is about to take a release known to fail there. Run it as a DaemonSet init check or pre-upgrade gate, not a dashboard.
+**1. Inventory the pair, not the product.** Every node has a kernel and a CNI version; the risk lives in the pair. `preflight-kernel-guard.sh` prints both and fails when the kernel is below the CNI's floor or a 5.15 node is about to take a release known to fail there. Run it as a DaemonSet init check or pre-upgrade gate, not a dashboard.
 
-**2. Pin the CNI to a kernel matrix.** Do not upgrade the CNI independently of the kernel. On 5.15, stay on Calico 3.32 until the kernel moves to 6.8 or a 3.33.x is confirmed there; 3.32 is also the first branch carrying the #9417 printk fix. For Cilium, 5.15 is inside the 5.10+ floor, so pin to a minor that has passed your conformance test on that kernel.
+**2. Pin the CNI to a kernel matrix.** Do not upgrade the CNI independently of the kernel. On 5.15, stay on Calico 3.32.2+ until the kernel moves to 6.8 or a 3.33.x is confirmed there; 3.32.2 carries the verifier fixes, and 3.32.0 carries #9417. For Cilium, 5.15 is inside the 5.10+ floor, so pin to a minor that has passed your conformance test on that kernel.
 
 **3. Roll one node first.** A DaemonSet update is not a canary by default. Taint or cordon one node, let the new agent start, and check three things before the fleet moves: the verifier log is clean, `bpftool net` shows the expected tc and XDP programs, and the deny-path test still fails as it should. `rollout-canary.md` has the sequence.
 
@@ -30,18 +30,18 @@ status: published
 
 ## What PATCH contains
 
-The verifier class behind the 5.15 failure has two real upstream fixes, packaged as upstream diffs, not OwlMan patches:
+The verifier class has two real upstream fixes, packaged as upstream diffs, not OwlMan patches:
 
 - `calico-13155-parsing6-verifier-complexity.patch` — moves the per-iteration debug log after the packet load; the heaviest IPv6 host-endpoint program drops from over 1,000,000 processed instructions (`-E2BIG`) to 810,522.
 - `calico-13204-drop-inloop-ipv6-debug-logs.patch` — deletes the two in-loop debug calls; `calico_tc_main` drops from 426,491 to 139,718.
 
-Both are single-file changes to `felix/bpf-gpl/parsing6.h` (PR head commits `d3963324…` and `4d2c6fd3…`). Each applies to its exact parent and reproduces the fix commit byte-for-byte; both applied to v3.31.0 and v3.32.0 produce v3.33.0's file exactly (`ad7480f9…`). On v3.33.0 they are rejected as already applied; on v3.30.0 they apply but leave one unrelated include difference.
+Both are single-file changes to `felix/bpf-gpl/parsing6.h` (PR head commits `d3963324…` and `4d2c6fd3…`). Each reproduces its fix commit byte-for-byte from the exact parent; both applied to v3.31.0 and v3.32.0 produce v3.33.0's file exactly (`ad7480f9…`). On v3.33.0 they are rejected as already applied; on v3.30.0 they apply but leave one unrelated include difference.
 
-They are a backport for 3.30–3.32, not a claim that every 3.33-on-5.15 report is fixed. Use the fixed release where one exists; use the patches only where you are pinned to an older branch and cannot move the kernel.
+They are a backport for 3.30–3.32.1; 3.31.7+, 3.32.2+ and 3.33.0+ already contain them, and 3.30.x never does. Not a claim that every 3.33-on-5.15 report is fixed. Use the fixed release where one exists; use the patches only where you are pinned to an old branch and cannot move the kernel.
 
 ## The honest bottom line
 
-With a pinned pair, a documented matrix, a canary node and a continuous deny-path test, the residual risk is manageable. Without the deny-path test, the residual is **unknown policy state**: you do not know whether your segmentation is real.
+With a pinned pair, a matrix, a canary node and a continuous deny-path test, the residual risk is manageable. Without the deny-path test, the residual is **unknown policy state**: you do not know whether your segmentation is real.
 
 A CVE has a version, a score and a fixed release. A dataplane compatibility regression has a kernel, a program size and a log line — and the only way to know you are affected is to look at the kernel, not the dashboard.
 

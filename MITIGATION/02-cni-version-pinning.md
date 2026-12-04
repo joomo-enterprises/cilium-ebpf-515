@@ -7,13 +7,13 @@ floating the other is how a known-good cluster becomes the regression report.
 
 | Kernel | Calico eBPF | Cilium eBPF | Why |
 |---|---|---|---|
-| 5.15 (Ubuntu 22.04 GA) | **3.32.x** until 6.8 or a validated 3.33.x | a 1.20.x patch you have tested | 3.32 is the first branch with #9417; 3.33 adds #13155/#13204 but its 5.15 behaviour is not vendor-confirmed |
+| 5.15 (Ubuntu 22.04 GA) | **3.32.2+** until 6.8 or a validated 3.33.x | a 1.20.x patch you have tested | 3.32.0 has #9417; 3.32.2 adds #13155/#13204. 3.31.7 also carries both backports. 3.33's 5.15 behaviour is not vendor-confirmed |
 | 6.8+ (HWE) | 3.33.0+ | 1.20.x; 6.8 for netkit | 3.33 is the fixed line for the debug-program verifier cost |
-| 5.10–5.14 | 3.32.x (3.33 requires 5.10+ with BTF; validate) | 1.20.x | floor, not a guarantee |
+| 5.10–5.14 | 3.32.2+ (3.33 requires 5.10+ with BTF; validate) | 1.20.x | floor, not a guarantee |
 | < 5.10 | iptables/nftables dataplane, or upgrade | unsupported | eBPF mode is not an option |
 
-"3.32.x" means the newest patch on that branch (3.32.4 at the time of
-writing), not 3.32.0. Patch releases carry unrelated fixes; pin the branch and
+"3.32.2+" means 3.32.2 or later (3.32.4 at the time of writing); 3.32.0 and
+3.32.1 predate the verifier backports. Patch releases carry unrelated fixes; pin the branch and
 take its patches deliberately.
 
 ## Calico: pin the operator installation

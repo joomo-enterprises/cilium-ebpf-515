@@ -4,15 +4,16 @@
 Both `.patch` files are byte-for-byte exports of commits in Tigera's
 `projectcalico/calico` repository. Nothing was hand-written, re-implemented or
 "improved". They are published for provenance and reproducibility; the
-supported remediation is Calico **v3.33.0 or later**, not a hand-applied diff
-on a production cluster.
+supported remediation is Calico **v3.31.7+, v3.32.2+ or v3.33.0+**, not a
+hand-applied diff on a production cluster.
 
 The defect class is the one the corpus attributed to "Cilium 3.33": eBPF
 programs whose verifier cost grows past the kernel's 1,000,000 processed
 instruction budget. Cilium's releases are 1.x; **3.33 is Calico's version**.
 The 5.15 report in the corpus is `projectcalico/calico` issue **#10911**; these
-two commits are the later fixes for the same class on newer kernels, and both
-ship only in the 3.33 line.
+two commits are the later fixes for the same class on newer kernels. They first
+shipped in **v3.33.0** and were backported to **v3.31.7** and **v3.32.2**; the
+3.30 line never received them.
 
 ## The two fixes
 
@@ -45,7 +46,8 @@ Neither changes `no_log` builds or dataplane behaviour.
 | Commit #13155 | <https://github.com/projectcalico/calico/commit/d3963324f234d4598aa380c8bd23d4d8c41a3828> |
 | PR #13204 | <https://github.com/projectcalico/calico/pull/13204> |
 | Commit #13204 | <https://github.com/projectcalico/calico/commit/4d2c6fd363468a3b8e9259fd2f9d0d87a5ab324b> |
-| Fix release | <https://github.com/projectcalico/calico/releases/tag/v3.33.0> — published 2026-10-01 |
+| First release | <https://github.com/projectcalico/calico/releases/tag/v3.33.0> — published 2026-10-01 |
+| Backports | v3.31.7 (2026-08-21), v3.32.2 (2026-08-30) |
 
 Release notes in v3.33.0 name both PRs:
 
@@ -67,8 +69,13 @@ on 2026-12-05):
 | v3.31.0 | `8545a770bc6a0f8c6d11a78776751a0fb83808cce6854de89b7cade7ab3a8cbb` | 181 | 12 | no |
 | v3.32.0 | `8545a770bc6a0f8c6d11a78776751a0fb83808cce6854de89b7cade7ab3a8cbb` | 181 | 12 | no |
 | v3.33.0 | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | 181 | 10 | yes |
+| v3.30.7 | `f85dddad6d8cd4442fdf9fd8a64523fd8c764cd599a734a3dd2b12a1d6aaa1c3` | 180 | 12 | no |
+| v3.31.7 | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | 181 | 10 | yes (backport) |
+| v3.32.2 | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | 181 | 10 | yes (backport) |
 
-v3.31.0 and v3.32.0 are byte-identical for this file.
+v3.31.0 and v3.32.0 are byte-identical for this file. The fixes reached the
+3.31 and 3.32 branches in their last patch releases; 3.30.7 still has the
+unfixed 180-line file.
 
 ## Verification performed (2026-12-05)
 
@@ -82,6 +89,9 @@ compare the result with the file at the fix commit.
 | exact parent `36d7319a…` | applied | — | `4511d4db1f999fa6ca125b6380aa8f166517bf9d64906ccb1467aaeaa72c3111` | byte-identical to `d3963324…` |
 | exact parent `064e6118…` | — | applied | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | byte-identical to `4d2c6fd3…` |
 | v3.30.0 | applied | applied | `49dba32c766a6c0c5c814fb7a06c48bc337f1dfc058dd8602069029097c6b327` | applies clean; differs from v3.33.0 by one unrelated line |
+| v3.30.7 | applied | applied | `49dba32c766a6c0c5c814fb7a06c48bc337f1dfc058dd8602069029097c6b327` | applies clean; still unfixed on the 3.30 branch |
+| v3.31.7 | rejected | rejected | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | already fixed (backport) |
+| v3.32.2 | rejected | rejected | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | already fixed (backport) |
 | v3.31.0 | applied | applied | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | **byte-identical to v3.33.0** |
 | v3.32.0 | applied | applied | `ad7480f9380c78c2d6ca7615e72a946977f68eb4839d953f1e46cec0157438df` | **byte-identical to v3.33.0** |
 | v3.33.0 | rejected | rejected | unchanged | `patch does not apply` — change already present |
@@ -101,7 +111,8 @@ error: felix/bpf-gpl/parsing6.h: patch does not apply      (#13204)
 
 ## What this does not prove
 
-- It does not prove that every 3.33-on-5.15 failure report is fixed. A
+- It does not prove that every 3.33-on-5.15 failure report is fixed, nor that
+  the backports cover every 5.15 configuration. A
   third-party report says 3.33 still fails on 5.15; Calico's v3.33.0 and
   v3.33.1 release notes do not corroborate it. The version is unverified.
 - It does not prove a compiled Calico dataplane loads on 5.15. No cluster was
@@ -126,6 +137,8 @@ here and in Part 7.
 ```
 ./build-patched.sh --verify v3.31.0
 ./build-patched.sh --verify v3.32.0
+./build-patched.sh --verify v3.31.7     # already fixed (backport)
+./build-patched.sh --verify v3.32.2     # already fixed (backport)
 ./build-patched.sh --apply  v3.32.0 ./out
 ```
 

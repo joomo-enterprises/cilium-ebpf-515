@@ -1,12 +1,12 @@
 # Cilium / Calico eBPF on kernel 5.15 — operator mitigation bundle
 
-**Labels:** `DOCUMENTED` · `VENDOR FIX (Calico 3.33.0)` · `MITIGATION` ·
+**Labels:** `DOCUMENTED` · `VENDOR FIX (Calico 3.31.7+ / 3.32.2+ / 3.33.0+)` · `MITIGATION` ·
 `NO CILIUM PATCH` · `HEURISTIC` (diagnostics)
 
 This bundle accompanies a ten-part documentation series. It is **not** a Cilium
 patch and **not** an OwlMan-authored fix. The only code changes referenced are
-Tigera's upstream Calico commits in `../PATCH/` (PRs #13155 and #13204, shipped
-in Calico v3.33.0).
+The only code changes referenced are Tigera's upstream Calico commits in `../PATCH/` (PRs #13155 and #13204, first
+released in Calico v3.33.0 and backported to v3.31.7 / v3.32.2).
 
 ## What is documented, and what is not
 
@@ -14,7 +14,7 @@ in Calico v3.33.0).
 |---|---|
 | The 5.15 verifier regression is Calico issue #10911, not Cilium 3.33 | **Documented** — issue title/body, opened 2025-09-02, closed 2025-10-08 |
 | #10911's linked fix is PR #9417 (`.rodata` printk strings), first in v3.32.0 | **Documented** — PR body references #10911; commit is an ancestor of v3.32.0, not v3.31.0 |
-| Two later one-file fixes (#13155, #13204) ship only in Calico v3.33.0 | **Documented** — release notes, tag blobs, byte-identity in `../PATCH/BUILD.md` |
+| Two later one-file fixes (#13155, #13204) ship in Calico v3.31.7, v3.32.2 and v3.33.0 | **Documented** — release notes, tag blobs, byte-identity in `../PATCH/BUILD.md` |
 | A third-party report says Calico 3.33 still fails on 5.15 | **Unverified** — not in Calico's 3.33.0/3.33.1 notes |
 | Cilium `#17540` is a Cilium defect | **False** — Calico Felix removed Cilium's XDP program; maintainer: "Sounds like a bug in Calico" |
 | Kubernetes `#87884` was eBPF-map debris | **False** — stale `/opt/cni/bin/cilium-cni{,.old}` and `/etc/cni/net.d/05-cilium.conf` after uninstall |

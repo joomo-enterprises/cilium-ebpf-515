@@ -18,7 +18,7 @@ V330_SHA="49dba32c766a6c0c5c814fb7a06c48bc337f1dfc058dd8602069029097c6b327"
 URL_BASE="https://raw.githubusercontent.com/projectcalico/calico"
 
 usage() {
-    echo "usage: $0 --verify|--apply <v3.30.0|v3.31.0|v3.32.0|v3.33.0> [outdir]" >&2
+    echo "usage: $0 --verify|--apply <v3.30.0|v3.30.7|v3.31.0|v3.31.7|v3.32.0|v3.32.2|v3.33.0> [outdir]" >&2
     exit 2
 }
 
@@ -27,7 +27,7 @@ TAG="${2:-}"
 OUT="${3:-}"
 [[ "$MODE" == "--verify" || "$MODE" == "--apply" ]] || usage
 case "$TAG" in
-    v3.30.0|v3.31.0|v3.32.0|v3.33.0) ;;
+    v3.30.0|v3.30.7|v3.31.0|v3.31.7|v3.32.0|v3.32.2|v3.33.0) ;;
     *) usage ;;
 esac
 [[ -f "$P1" && -f "$P2" ]] || { echo "missing patch files in $HERE" >&2; exit 1; }
@@ -92,12 +92,20 @@ case "$TAG" in
             exit 1
         fi
         ;;
-    v3.30.0)
+    v3.30.0|v3.30.7)
         if [[ $r1 -eq 0 && $r2 -eq 0 && "$GOT" == "$V330_SHA" ]]; then
             echo "PASS: both apply; result differs from v3.33.0 only by an"
             echo "      unrelated '#include \"counters.h\"' line (expected)"
         else
             echo "FAIL: expected clean apply and $V330_SHA" >&2
+            exit 1
+        fi
+        ;;
+    v3.31.7|v3.32.2)
+        if [[ $r1 -ne 0 && $r2 -ne 0 && "$GOT" == "$FIXED_SHA" ]]; then
+            echo "PASS: backport release already fixed; both patches rejected"
+        else
+            echo "FAIL: expected the fixed file and both patches rejected" >&2
             exit 1
         fi
         ;;
